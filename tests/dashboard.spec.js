@@ -51,5 +51,5 @@ test('request to /api/prices returns the expected offers', async ({ page }) =>
 
     await page.getByLabel('Title').fill('The Hobbit');
     await page.getByRole('button', {name: "Search", exact: true}).click();
-    expect()
+    await expect()
 }); 
