@@ -30,6 +30,7 @@ async function classifierFromIsbn(isbn)
         return isbnValidation;
     }
 
+
     const response = await fetch(
         `http://localhost:3000/api/LOC/search/${encodeURIComponent(isbn)}`
     );
