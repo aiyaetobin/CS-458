@@ -1,6 +1,11 @@
 import React from 'react';
 import { GoogleLogin, googleLogout } from '@react-oauth/google';
 import Dashboard from './Dashboard.jsx';
+import Footer from './Footer.jsx';
+import InfoPage from './InfoPage.jsx';
+import SavedReports from './SavedReports.jsx';
+import { PAGES } from './pages.jsx';
+import { usePath } from './router.jsx';
 import { useState, useEffect } from 'react';
 
 
@@ -11,6 +16,8 @@ function App()
   const [user, setUser] = useState(null); //automatically sets user to null when the page is refreshed
   const [checkingSession, setCheckingSession] = useState(true); //stops the login page flashing while /session loads
   const [loginError, setLoginError] = useState('');
+  const path = usePath(); // which footer page (if any) is open
+  const infoPage = PAGES[path];
 
   //gets /session after the page is loaded to check if user is logged in 
   useEffect(() =>
@@ -93,21 +100,45 @@ function App()
     setUser(null);
   }
 
+  let content;
+
   if (checkingSession)
   {
-    return (
+    content = (
       <div className="page-center">
         <p className="status-text" role="status">Loading...</p>
       </div>
     );
   }
+  else if (infoPage)
+  {
+    //footer pages (about, privacy, ...) are viewable signed in or out
+    content = <InfoPage page={infoPage} user={user} onSignOut={handleSignOut} />;
+  }
+  else if (path === '/saved-reports' && user)
+  {
+    //signed-out visitors fall through to the sign-in page below
+    content = <SavedReports user={user} onSignOut={handleSignOut} />;
+  }
+  else
+  {
+    content = renderHome();
+  }
 
+  //every page shares the same footer
+  return (
+    <div className="app-shell">
+      {content}
+      <Footer />
+    </div>
+  );
+
+  function renderHome()
+  {
   return (
 
     user ? (//user logged in show dashboard
-      <div>
-        <Dashboard user={user} onSignOut={handleSignOut} />
-      </div>
+      <Dashboard user={user} onSignOut={handleSignOut} />
 
     ) : (//user not logged in show login page
       <div className="page-center">
@@ -140,6 +171,7 @@ function App()
       </div>
     )
   );
+  }
 }
 
 

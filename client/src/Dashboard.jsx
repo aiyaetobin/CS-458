@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
 import UserMenu from './UserMenu.jsx';
+import ReportTable from './ReportTable.jsx';
+import { Link } from './router.jsx';
 
 // a missing cost is unknown, not $0 (same rule as toOffer() in ebay.js)
 function formatPrice(value)
@@ -255,13 +257,17 @@ function Dashboard({ user, onSignOut })
 };
 
   return (
-    <div>
+    <>
       <header className="topbar">
-        <span className="topbar-brand">BOOK-LOOK</span>
+        <Link to="/" className="topbar-brand">BOOK-LOOK</Link>
         <UserMenu user={user} onSignOut={onSignOut} />
       </header>
 
       <main className="dashboard-main">
+        <div className="dashboard-toolbar">
+          <Link to="/saved-reports" className="secondary-button">Saved reports</Link>
+        </div>
+
         <section className="card search-panel">
           <h1 className="search-title">Search Book on Ebay for Lowest Price</h1>
           <p className="search-intro">Welcome, {user.name}! Search by ISBN, title, or author, and filter by condition.</p>
@@ -372,50 +378,35 @@ function Dashboard({ user, onSignOut })
                 <p className="results-summary">
                   {reportItems.length} least-loaned {reportItems.length === 1 ? 'item' : 'items'} in the section {reportIsbn} would go in.
                 </p>
-                <div className="table-wrapper">
-                  <table className="results-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Book</th>
-                        <th scope="col" className="numeric">Loans</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {reportItems.map((item, index) => (
-                        <tr key={`${item.isbn}-${index}`}>
-                          <td className="report-book-cell">
-                            <span className="report-book-title">{item.title}</span>
-                            <span className="report-book-details">
-                              {item.author} · ISBN {item.isbn}
-                            </span>
-                          </td>
-                          <td className="numeric">{item.loanCount}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <ReportTable items={reportItems} />
+
+                {/* saving is only offered once per generated report, so it can't be saved twice */}
+                <div className="report-actions">
+                  <button
+                    className="search-button"
+                    type="button"
+                    onClick={handleSaveReport}
+                    disabled={saveReportStatus === "saving" || saveReportStatus === "success"}
+                  >
+                    {saveReportStatus === "saving" && "Saving..."}
+                    {saveReportStatus === "success" && "Saved ✓"}
+                    {(saveReportStatus === "idle" || saveReportStatus === "error") && "Save report"}
+                  </button>
+
+                  {saveReportStatus === "success" && (
+                    <p className="results-summary report-saved-note" role="status">
+                      Added to your <Link to="/saved-reports" className="inline-link">saved reports</Link>.
+                    </p>
+                  )}
+
+                  {saveReportStatus === "error" && (
+                    <p className="search-error" role="alert">
+                      {saveReportError}
+                    </p>
+                  )}
                 </div>
               </>
             )}
-
-            <div className="report-actions">
-              <button className="search-button" type="button" onClick={handleSaveReport} disabled={saveReportStatus === "saving"}>
-                {saveReportStatus === "saving" ? "Saving ..." : "Save report"}
-              </button>
-
-              {saveReportStatus === "success" && (
-                <p className="results-summary" role="status">
-                    Report Saved Successfully
-                </p>
-              )}
-
-              {saveReportStatus === "error" && (
-                <p className="search-error" role="alert">
-                  {saveReportError}
-                </p>
-              )}
-
-            </div>
 
           </section>
         )}
@@ -479,7 +470,7 @@ function Dashboard({ user, onSignOut })
           </section>
         )}
       </main>
-    </div>
+    </>
   );
 }
 

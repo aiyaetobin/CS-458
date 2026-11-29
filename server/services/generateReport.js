@@ -102,7 +102,7 @@ async function classifierFromIsbn(isbn)
 async function mmsidFromClassifier(classifier){
     const searchClassifier = classifier; 
     
-    if(classifier.length < 1 || classifier === null){
+    if(typeof classifier !== "string" || classifier.length < 1){
         return "Classifier must be at least 1 character long";
     }
 
@@ -283,6 +283,13 @@ async function generateReport(isbn) {
 
     const searchClass = locClassifier.match(/^[A-Z]+\d+/)?.[0]; //temporarily splitting loc to the first whitespace to get just the class
     //in the future we'll have to figure out to what level the library locations are specified with LOC
+
+    // no usable call number, e.g. classifierFromIsbn returned "Issue parsing XML" because the
+    // Library of Congress has no record for this ISBN. Stop with a clear message instead of
+    // passing undefined on to the Alma search.
+    if (!searchClass) {
+        throw new Error("The Library of Congress has no call number for this ISBN, so there's no shelf section to report on.");
+    }
 
     const foundIds = await mmsidFromClassifier(searchClass);
     const mmsIds = (foundIds || []).filter(id => id !== null); // no records, or records missing an mms id

@@ -19,7 +19,7 @@ const app = express();
 initializeDatabase(); //runs the initalization when server starts
 
 const { saveUser } = require("./database/userRepository"); 
-const { saveReport } = require("./database/reportRepository");
+const { saveReport, getReportsForUser, deleteReport } = require("./database/reportRepository");
 
 const port = 3000;
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -145,6 +145,50 @@ app.post("/api/reports", (req,res) => {
     });
   }
 
+});
+
+/*LIST SAVED REPORTS ENDPOINT
+
+ returns the signed-in user's saved reports, newest first
+*/
+app.get("/api/reports", (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ error: "You must be logged in to view saved reports" });
+  }
+
+  try {
+    const reports = getReportsForUser(req.session.user.id);
+    return res.status(200).json({ reports });
+  } catch (error) {
+    console.error("Error loading reports: ", error);
+    return res.status(500).json({ error: "unable to load saved reports" });
+  }
+});
+
+/*DELETE SAVED REPORT ENDPOINT
+
+ only deletes the report if it belongs to the signed-in user
+*/
+app.delete("/api/reports/:id", (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ error: "You must be logged in to delete a report" });
+  }
+
+  const reportId = Number(req.params.id);
+  if (!Number.isInteger(reportId) || reportId <= 0) {
+    return res.status(400).json({ error: "Invalid report id" });
+  }
+
+  try {
+    const deleted = deleteReport(req.session.user.id, reportId);
+    if (!deleted) {
+      return res.status(404).json({ error: "Report not found" });
+    }
+    return res.status(200).json({ message: "report deleted" });
+  } catch (error) {
+    console.error("Error deleting report: ", error);
+    return res.status(500).json({ error: "unable to delete report" });
+  }
 });
 
 /* LOGOUT ENDPOINT

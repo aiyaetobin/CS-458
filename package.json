@@ -22,6 +22,12 @@
 
     "vitest": "^5.1.0"
 
+  },
+
+  "allowScripts": {
+
+    "better-sqlite3@13.2.0": true
+
   }
 
 }
