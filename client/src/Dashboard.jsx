@@ -263,212 +263,224 @@ function Dashboard({ user, onSignOut })
         <UserMenu user={user} onSignOut={onSignOut} />
       </header>
 
-      <main className="dashboard-main">
+      <main className="dashboard-main dashboard-main-wide">
         <div className="dashboard-toolbar">
           <Link to="/saved-reports" className="secondary-button">Saved reports</Link>
         </div>
 
-        <section className="card search-panel">
-          <h1 className="search-title">Search Book on Ebay for Lowest Price</h1>
-          <p className="search-intro">Welcome, {user.name}! Search by ISBN, title, or author, and filter by condition.</p>
+        <div className="dashboard-columns">
+          {/* left: eBay price search and its results */}
+          <div className="dashboard-column">
+            <section className="card search-panel">
+              <h1 className="search-title">Search Book on Ebay for Lowest Price</h1>
+              <p className="search-intro">Welcome, {user.name}! Search by ISBN, title, or author, and filter by condition.</p>
 
-          <form onSubmit={handleSubmit}>
-            <div className="search-fields">
-              <div className="search-field">
-                <label className="search-label" htmlFor="ISBN">ISBN</label>
-                <input
-                  className="search-input"
-                  type="text"
-                  id="ISBN"
-                  name="ISBN"
-                  placeholder="e.g. 9781433502415"
-                  autoComplete="off"
-                  value={isbn}
-                  onChange={(event) => setIsbn(event.target.value)}
-                />
-              </div>
+              <form onSubmit={handleSubmit}>
+                <div className="search-fields">
+                  <div className="search-field">
+                    <label className="search-label" htmlFor="ISBN">ISBN</label>
+                    <input
+                      className="search-input"
+                      type="text"
+                      id="ISBN"
+                      name="ISBN"
+                      placeholder="e.g. 9781433502415"
+                      autoComplete="off"
+                      value={isbn}
+                      onChange={(event) => setIsbn(event.target.value)}
+                    />
+                  </div>
 
-              <div className="search-field">
-                <label className="search-label" htmlFor="title">Title</label>
-                <input
-                  className="search-input"
-                  type="text"
-                  id="title"
-                  name="title"
-                  placeholder="e.g. The Hobbit"
-                  autoComplete="off"
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                />
-              </div>
+                  <div className="search-field">
+                    <label className="search-label" htmlFor="title">Title</label>
+                    <input
+                      className="search-input"
+                      type="text"
+                      id="title"
+                      name="title"
+                      placeholder="e.g. The Hobbit"
+                      autoComplete="off"
+                      value={title}
+                      onChange={(event) => setTitle(event.target.value)}
+                    />
+                  </div>
 
-              <div className="search-field">
-                <label className="search-label" htmlFor="author">Author</label>
-                <input
-                  className="search-input"
-                  type="text"
-                  id="author"
-                  name="author"
-                  placeholder="e.g. J.R.R. Tolkien"
-                  autoComplete="off"
-                  value={author}
-                  onChange={(event) => setAuthor(event.target.value)}
-                />
-              </div>
+                  <div className="search-field">
+                    <label className="search-label" htmlFor="author">Author</label>
+                    <input
+                      className="search-input"
+                      type="text"
+                      id="author"
+                      name="author"
+                      placeholder="e.g. J.R.R. Tolkien"
+                      autoComplete="off"
+                      value={author}
+                      onChange={(event) => setAuthor(event.target.value)}
+                    />
+                  </div>
 
-              <div className="search-field">
-                <label className="search-label" htmlFor="condition">Condition</label>
-                <select
-                  className="search-input"
-                  id="condition"
-                  name="condition"
-                  value={condition}
-                  onChange={(event) => setCondition(event.target.value)}
-                >
-                  <option value="">Any</option>
-                  <option value="new">New</option>
-                  <option value="used">Used</option>
-                </select>
-              </div>
-            </div>
-
-            <p className="search-hint">Fill in an ISBN, title, or author.</p>
-            <button className="search-button" type="submit">Search</button>
-          </form>
-        </section>
-
-        <section className="card search-panel">
-          <h2 className="search-title">Least-used report</h2>
-          <p className="search-intro">Find the 5 least-loaned items in the section an ISBN would be shelved in.</p>
-
-          <form onSubmit={handleGenerateReport}>
-            <label className="search-label" htmlFor="report-isbn">ISBN</label>
-            <div className="search-row">
-              <input
-                className="search-input"
-                type="text"
-                id="report-isbn"
-                name="report-isbn"
-                placeholder="e.g. 9781433502415"
-                autoComplete="off"
-                value={reportIsbnInput}
-                onChange={(event) => setReportIsbnInput(event.target.value)}
-              />
-
-              <button className="search-button" type="submit">Generate report</button>
-            </div>
-          </form>
-        </section>
-
-        {reportStatus === 'loading' && (
-          <p className="empty-state" role="status">Generating report for {reportIsbn}...</p>
-        )}
-
-        {reportStatus === 'error' && (
-          <p className="search-error" role="alert">{reportError}</p>
-        )}
-
-        {reportStatus === 'success' && (
-          <section className="card report-card">
-            <h2 className="results-title">Least-used items</h2>
-            {reportItems.length === 0 ? (
-              <p className="results-summary">No items found in the same section as {reportIsbn}.</p>
-            ) : (
-              <>
-                <p className="results-summary">
-                  {reportItems.length} least-loaned {reportItems.length === 1 ? 'item' : 'items'} in the section {reportIsbn} would go in.
-                </p>
-                <ReportTable items={reportItems} />
-
-                {/* saving is only offered once per generated report, so it can't be saved twice */}
-                <div className="report-actions">
-                  <button
-                    className="search-button"
-                    type="button"
-                    onClick={handleSaveReport}
-                    disabled={saveReportStatus === "saving" || saveReportStatus === "success"}
-                  >
-                    {saveReportStatus === "saving" && "Saving..."}
-                    {saveReportStatus === "success" && "Saved ✓"}
-                    {(saveReportStatus === "idle" || saveReportStatus === "error") && "Save report"}
-                  </button>
-
-                  {saveReportStatus === "success" && (
-                    <p className="results-summary report-saved-note" role="status">
-                      Added to your <Link to="/saved-reports" className="inline-link">saved reports</Link>.
-                    </p>
-                  )}
-
-                  {saveReportStatus === "error" && (
-                    <p className="search-error" role="alert">
-                      {saveReportError}
-                    </p>
-                  )}
+                  <div className="search-field">
+                    <label className="search-label" htmlFor="condition">Condition</label>
+                    <select
+                      className="search-input"
+                      id="condition"
+                      name="condition"
+                      value={condition}
+                      onChange={(event) => setCondition(event.target.value)}
+                    >
+                      <option value="">Any</option>
+                      <option value="new">New</option>
+                      <option value="used">Used</option>
+                    </select>
+                  </div>
                 </div>
-              </>
+
+                <p className="search-hint">Fill in an ISBN, title, or author.</p>
+                <button className="search-button" type="submit">Search</button>
+              </form>
+            </section>
+
+            {searchStatus === 'idle' && (
+              <p className="empty-state">Results will appear here after you search.</p>
             )}
 
-          </section>
-        )}
-
-        {searchStatus === 'idle' && (
-          <p className="empty-state">Results will appear here after you search.</p>
-        )}
-
-        {searchStatus === 'loading' && (
-          <p className="empty-state" role="status">Searching eBay for {searchedFor}...</p>
-        )}
-
-        {searchStatus === 'error' && (
-          <p className="search-error" role="alert">{searchError}</p>
-        )}
-
-        {searchStatus === 'success' && (
-          <section className="card">
-            <h2 className="results-title">eBay prices</h2>
-            {ownership === 'owned' && (
-              <div className="status-badge status-badge-owned">Already in the library's collection</div>
+            {searchStatus === 'loading' && (
+              <p className="empty-state" role="status">Searching eBay for {searchedFor}...</p>
             )}
-            {ownership === 'not-owned' && (
-              <div className="status-badge">Not in the library's collection</div>
+
+            {searchStatus === 'error' && (
+              <p className="search-error" role="alert">{searchError}</p>
             )}
-            {offers.length === 0 ? (
-              <p className="results-summary">No Buy It Now listings found for {searchedFor}.</p>
-            ) : (
-              <>
-                <p className="results-summary">
-                  {offers.length} {offers.length === 1 ? 'listing' : 'listings'} for {searchedFor}, cheapest first.
-                </p>
-                <div className="table-wrapper">
-                  <table className="results-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Listing</th>
-                        <th scope="col">Condition</th>
-                        <th scope="col" className="numeric">Price</th>
-                        <th scope="col" className="numeric">Shipping</th>
-                        <th scope="col" className="numeric">Total</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {offers.map((offer) => (
-                        <tr key={offer.link}>
-                          <td className="listing-title">
-                            <a href={offer.link} target="_blank" rel="noopener noreferrer">{offer.title}</a>
-                          </td>
-                          <td>{offer.condition}</td>
-                          <td className="numeric">{formatPrice(offer.price)}</td>
-                          <td className="numeric">{formatPrice(offer.shipping)}</td>
-                          <td className="numeric">{formatPrice(offer.total)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+
+            {searchStatus === 'success' && (
+              <section className="card">
+                <h2 className="results-title">eBay prices</h2>
+                {ownership === 'owned' && (
+                  <div className="status-badge status-badge-owned">Already in the library's collection</div>
+                )}
+                {ownership === 'not-owned' && (
+                  <div className="status-badge">Not in the library's collection</div>
+                )}
+                {offers.length === 0 ? (
+                  <p className="results-summary">No Buy It Now listings found for {searchedFor}.</p>
+                ) : (
+                  <>
+                    <p className="results-summary">
+                      {offers.length} {offers.length === 1 ? 'listing' : 'listings'} for {searchedFor}, cheapest first.
+                    </p>
+                    <div className="table-wrapper">
+                      <table className="results-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Listing</th>
+                            <th scope="col">Condition</th>
+                            <th scope="col" className="numeric">Price</th>
+                            <th scope="col" className="numeric">Shipping</th>
+                            <th scope="col" className="numeric">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {offers.map((offer) => (
+                            <tr key={offer.link}>
+                              <td className="listing-title">
+                                <a href={offer.link} target="_blank" rel="noopener noreferrer">{offer.title}</a>
+                              </td>
+                              <td>{offer.condition}</td>
+                              <td className="numeric">{formatPrice(offer.price)}</td>
+                              <td className="numeric">{formatPrice(offer.shipping)}</td>
+                              <td className="numeric">{formatPrice(offer.total)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
+          </div>
+
+          {/* right: least-used report and its results */}
+          <div className="dashboard-column">
+            <section className="card search-panel">
+              <h2 className="search-title">Least-used report</h2>
+              <p className="search-intro">Find the 5 least-loaned items in the section an ISBN would be shelved in.</p>
+
+              <form onSubmit={handleGenerateReport}>
+                <label className="search-label" htmlFor="report-isbn">ISBN</label>
+                <div className="search-row">
+                  <input
+                    className="search-input"
+                    type="text"
+                    id="report-isbn"
+                    name="report-isbn"
+                    placeholder="e.g. 9781433502415"
+                    autoComplete="off"
+                    value={reportIsbnInput}
+                    onChange={(event) => setReportIsbnInput(event.target.value)}
+                  />
+
+                  <button className="search-button" type="submit">Generate report</button>
                 </div>
-              </>
+              </form>
+            </section>
+
+            {reportStatus === 'idle' && (
+              <p className="empty-state">Your report will appear here after you generate one.</p>
             )}
-          </section>
-        )}
+
+            {reportStatus === 'loading' && (
+              <p className="empty-state" role="status">Generating report for {reportIsbn}...</p>
+            )}
+
+            {reportStatus === 'error' && (
+              <p className="search-error" role="alert">{reportError}</p>
+            )}
+
+            {reportStatus === 'success' && (
+              <section className="card report-card">
+                <h2 className="results-title">Least-used items</h2>
+                {reportItems.length === 0 ? (
+                  <p className="results-summary">No items found in the same section as {reportIsbn}.</p>
+                ) : (
+                  <>
+                    <p className="results-summary">
+                      {reportItems.length} least-loaned {reportItems.length === 1 ? 'item' : 'items'} in the section {reportIsbn} would go in.
+                    </p>
+                    <ReportTable items={reportItems} />
+
+                    {/* saving is only offered once per generated report, so it can't be saved twice */}
+                    <div className="report-actions">
+                      <button
+                        className="search-button"
+                        type="button"
+                        onClick={handleSaveReport}
+                        disabled={saveReportStatus === "saving" || saveReportStatus === "success"}
+                      >
+                        {saveReportStatus === "saving" && "Saving..."}
+                        {saveReportStatus === "success" && "Saved ✓"}
+                        {(saveReportStatus === "idle" || saveReportStatus === "error") && "Save report"}
+                      </button>
+
+                      {saveReportStatus === "success" && (
+                        <p className="results-summary report-saved-note" role="status">
+                          Added to your <Link to="/saved-reports" className="inline-link">saved reports</Link>.
+                        </p>
+                      )}
+
+                      {saveReportStatus === "error" && (
+                        <p className="search-error" role="alert">
+                          {saveReportError}
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
+
+              </section>
+            )}
+          </div>
+        </div>
       </main>
     </>
   );

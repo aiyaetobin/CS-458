@@ -858,3 +858,36 @@ h2 {
 .saved-report-body .table-wrapper {
   margin-top: 0.75rem;
 }
+
+/* ---------- Search page: two-column layout ----------
+   left column: eBay search + prices, right column: least-used report + results.
+   Stacks into one column on narrower screens. */
+.dashboard-main-wide {
+  max-width: 88rem;
+}
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.dashboard-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+/* spacing comes from the column gap instead */
+.dashboard-column > .search-panel,
+.dashboard-column > .report-card {
+  margin-bottom: 0;
+}
+
+@media (min-width: 64rem) {
+  .dashboard-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
