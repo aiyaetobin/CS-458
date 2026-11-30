@@ -1,7 +1,55 @@
 import React, { useRef, useState } from 'react';
 import UserMenu from './UserMenu.jsx';
 import ReportTable from './ReportTable.jsx';
+import SortHeader from './SortHeader.jsx';
+import { useSortable } from './useSortable.js';
 import { Link } from './router.jsx';
+
+// eBay condition names, best first, so sorting by Condition goes
+// "Brand New → … → For parts" instead of alphabetically.
+// Anything not listed sorts after these; 'Unknown' always goes last.
+const CONDITION_ORDER = [
+  'brand new',
+  'new',
+  'new with tags',
+  'new without tags',
+  'new with box',
+  'new without box',
+  'new other (see details)',
+  'new – open box',
+  'open box',
+  'certified - refurbished',
+  'excellent - refurbished',
+  'very good - refurbished',
+  'good - refurbished',
+  'seller refurbished',
+  'like new',
+  'very good',
+  'good',
+  'acceptable',
+  'pre-owned',
+  'used',
+  'for parts or not working',
+];
+
+function conditionRank(condition)
+{
+  if (!condition || condition === 'Unknown')
+  {
+    return null; // unknown stays at the bottom
+  }
+  const rank = CONDITION_ORDER.indexOf(condition.toLowerCase());
+  return rank === -1 ? CONDITION_ORDER.length : rank; // unlisted: after the known ones
+}
+
+// how to read each eBay column's value when sorting (null = unknown, sorted last)
+const OFFER_COLUMNS = {
+  title: (offer) => offer.title,
+  condition: (offer) => conditionRank(offer.condition),
+  price: (offer) => offer.price,
+  shipping: (offer) => offer.shipping,
+  total: (offer) => offer.total,
+};
 
 // a missing cost is unknown, not $0 (same rule as toOffer() in ebay.js)
 function formatPrice(value)
@@ -18,6 +66,7 @@ function Dashboard({ user, onSignOut })
   const [searchStatus, setSearchStatus] = useState('idle'); // idle, loading, success, or error
   const [searchError, setSearchError] = useState('');
   const [offers, setOffers] = useState([]);
+  const { sortedRows: sortedOffers, sort: offerSort, toggleSort: toggleOfferSort } = useSortable(offers, OFFER_COLUMNS);
   const [searchedFor, setSearchedFor] = useState(''); // The ISBN or the title and author shown in messages
   const [ownership, setOwnership] = useState(null); // null (unknown), 'owned', or 'not-owned'
   const activeSearch = useRef(null); // lets a new search cancel one that's still running
@@ -366,21 +415,22 @@ function Dashboard({ user, onSignOut })
                 ) : (
                   <>
                     <p className="results-summary">
-                      {offers.length} {offers.length === 1 ? 'listing' : 'listings'} for {searchedFor}, cheapest first.
+                      {offers.length} {offers.length === 1 ? 'listing' : 'listings'} for {searchedFor}
+                      {offerSort.key === null ? ', cheapest first.' : '.'} Click a column heading to sort.
                     </p>
                     <div className="table-wrapper">
                       <table className="results-table">
                         <thead>
                           <tr>
-                            <th scope="col">Listing</th>
-                            <th scope="col">Condition</th>
-                            <th scope="col" className="numeric">Price</th>
-                            <th scope="col" className="numeric">Shipping</th>
-                            <th scope="col" className="numeric">Total</th>
+                            <SortHeader label="Listing" columnKey="title" sort={offerSort} onSort={toggleOfferSort} />
+                            <SortHeader label="Condition" columnKey="condition" sort={offerSort} onSort={toggleOfferSort} />
+                            <SortHeader label="Price" columnKey="price" sort={offerSort} onSort={toggleOfferSort} className="numeric" />
+                            <SortHeader label="Shipping" columnKey="shipping" sort={offerSort} onSort={toggleOfferSort} className="numeric" />
+                            <SortHeader label="Total" columnKey="total" sort={offerSort} onSort={toggleOfferSort} className="numeric" />
                           </tr>
                         </thead>
                         <tbody>
-                          {offers.map((offer) => (
+                          {sortedOffers.map((offer) => (
                             <tr key={offer.link}>
                               <td className="listing-title">
                                 <a href={offer.link} target="_blank" rel="noopener noreferrer">{offer.title}</a>
