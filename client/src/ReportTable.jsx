@@ -2,9 +2,22 @@ import React from 'react';
 import SortHeader from './SortHeader.jsx';
 import { useSortable } from './useSortable.js';
 
+// Library catalog (MARC) titles end with the punctuation that separated them
+// from the next part of the record, e.g. "At night the cats /" (before the
+// author) or "Some title :" (before a subtitle). Strip it for display.
+// Done here rather than on the server so reports saved earlier are cleaned too.
+function cleanTitle(title)
+{
+  if (typeof title !== 'string')
+  {
+    return title;
+  }
+  return title.replace(/[\s/:;,=]+$/, '');
+}
+
 // how to read each column's value when sorting
 const REPORT_COLUMNS = {
-  book: (item) => item.title,
+  book: (item) => cleanTitle(item.title),
   loans: (item) => item.loanCount,
 };
 
@@ -28,7 +41,7 @@ function ReportTable({ items })
           {sortedRows.map((item, index) => (
             <tr key={`${item.isbn}-${item.title}-${index}`}>
               <td className="report-book-cell">
-                <span className="report-book-title">{item.title}</span>
+                <span className="report-book-title">{cleanTitle(item.title)}</span>
                 <span className="report-book-details">
                   {item.author} · ISBN {item.isbn}
                 </span>
