@@ -417,6 +417,9 @@ app.get('/api/owned/:isbn', async (req, res) =>
 // if neither 'total' nor 'price' are known, place listing at the end of the list (by returning 'Infinity')
 // the use of sort() in the try/catch block of the '/api/prices' route implementation will always push Infinity
 // return values to the back
+// most listings the price search returns; matches the largest "show N cheapest" option on the dashboard
+const MAX_OFFERS = 50;
+
 function sortValue(offer)
 {
   if (offer.total !== null)
@@ -467,7 +470,10 @@ app.get('/api/prices', async (req, res) =>
     // cheapest first (reference sortValue() function above, and sort() docs for details)
     offers.sort((a, b) => sortValue(a) - sortValue(b));
 
-    return res.status(200).json({ count: offers.length, offers: offers });
+    // only send the cheapest ones; the dashboard lets the user show 10, 20, or 50 of them
+    const cheapest = offers.slice(0, MAX_OFFERS);
+
+    return res.status(200).json({ count: cheapest.length, offers: cheapest });
   }
   catch (error)
   {

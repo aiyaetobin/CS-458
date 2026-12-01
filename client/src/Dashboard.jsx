@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import UserMenu from './UserMenu.jsx';
 import ReportTable from './ReportTable.jsx';
 import SortHeader from './SortHeader.jsx';
@@ -42,6 +42,9 @@ function conditionRank(condition)
   return rank === -1 ? CONDITION_ORDER.length : rank; // unlisted: after the known ones
 }
 
+// options for the "Show N cheapest" dropdown under the eBay results (first one is the default)
+const RESULT_LIMITS = [10, 20, 50];
+
 // how to read each eBay column's value when sorting (null = unknown, sorted last)
 const OFFER_COLUMNS = {
   title: (offer) => offer.title,
@@ -66,7 +69,11 @@ function Dashboard({ user, onSignOut })
   const [searchStatus, setSearchStatus] = useState('idle'); // idle, loading, success, or error
   const [searchError, setSearchError] = useState('');
   const [offers, setOffers] = useState([]);
-  const { sortedRows: sortedOffers, sort: offerSort, toggleSort: toggleOfferSort } = useSortable(offers, OFFER_COLUMNS);
+  const [resultLimit, setResultLimit] = useState(10); // how many of the cheapest listings to show
+  // offers arrive cheapest first, so the first N are the N cheapest;
+  // clicking a column heading then re-sorts just those
+  const cheapestOffers = useMemo(() => offers.slice(0, resultLimit), [offers, resultLimit]);
+  const { sortedRows: sortedOffers, sort: offerSort, toggleSort: toggleOfferSort } = useSortable(cheapestOffers, OFFER_COLUMNS);
   const [searchedFor, setSearchedFor] = useState(''); // The ISBN or the title and author shown in messages
   const [ownership, setOwnership] = useState(null); // null (unknown), 'owned', or 'not-owned'
   const activeSearch = useRef(null); // lets a new search cancel one that's still running
@@ -414,9 +421,25 @@ function Dashboard({ user, onSignOut })
                   <p className="results-summary">No Buy It Now listings found for {searchedFor}.</p>
                 ) : (
                   <>
+                    <div className="results-controls">
+                      <label className="results-limit">
+                        <span>Show</span>
+                        <select
+                          className="results-limit-select"
+                          value={resultLimit}
+                          onChange={(event) => setResultLimit(Number(event.target.value))}
+                        >
+                          {RESULT_LIMITS.map((limit) => (
+                            <option key={limit} value={limit}>{limit}</option>
+                          ))}
+                        </select>
+                        <span>cheapest</span>
+                      </label>
+                    </div>
+
                     <p className="results-summary">
-                      {offers.length} {offers.length === 1 ? 'listing' : 'listings'} for {searchedFor}
-                      {offerSort.key === null ? ', cheapest first.' : '.'} Click a column heading to sort.
+                      Showing the {cheapestOffers.length} cheapest of {offers.length} {offers.length === 1 ? 'listing' : 'listings'} for {searchedFor}
+                      {offerSort.key === null ? ', lowest price first.' : '.'} Click a column heading to sort.
                     </p>
                     <div className="table-wrapper">
                       <table className="results-table">

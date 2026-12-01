@@ -112,7 +112,12 @@ async function searchEbay(isbn, keywords, condition)
 
   // https://api.ebay.com/commerce/taxonomy/v1/category_tree/0/get_category_subtree?category_id=267
   url.searchParams.append('category_ids', '267');     // 267 is eBays "Books & Magazines" category (https://www.ebay.com/b/Books-Magazines/267/bn_1854946)
-  url.searchParams.append('limit', '25');
+  // ask eBay for its cheapest listings (price + shipping, low to high) rather than its default
+  // "best match" order, so the results really are the cheapest ones available.
+  // 100 leaves headroom for listings dropped below (auctions) while still covering the
+  // largest "show N cheapest" option on the dashboard (50). See MAX_OFFERS in server.js.
+  url.searchParams.append('sort', 'price');
+  url.searchParams.append('limit', '100');
 
   // Auctions and bids aren't actual prices, so only use 'Buy It Now' listings
   // https://developer.ebay.com/api-docs/buy/ref-buy-browse-filters.html
