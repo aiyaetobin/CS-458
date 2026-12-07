@@ -18,7 +18,7 @@ const initializeDatabase = require("./database/initializeDatabase");
 const app = express();
 initializeDatabase(); //runs the initalization when server starts
 
-const { saveUser } = require("./database/userRepository"); 
+const { saveUser } = require("./database/userRepository");
 const { saveReport, getReportsForUser, deleteReport } = require("./database/reportRepository");
 
 const port = 3000;
@@ -60,6 +60,17 @@ app.post('/login', async (req, res) =>
     });
 
     const payload = ticket.getPayload();
+
+    const allowedDomain = 'humboldt.edu';
+    const isHumboldt =
+      payload.hd === allowedDomain &&
+      payload.email_verified &&
+      payload.email.toLowerCase().endsWith('@' + allowedDomain);
+
+    if (!isHumboldt)
+    {
+      return res.status(403).json({ error: 'Please sign in with your humboldt.edu account' });
+    }
 
     const savedUser = saveUser({
       googleId: payload.sub,
@@ -114,31 +125,37 @@ app.get('/session', (req, res) =>
 
 
 */
-app.post("/api/reports", (req,res) => {
-  if (!req.session.user) {
-    return res.status(401).json({ error: "You must be logged in to save a report"});
+app.post("/api/reports", (req, res) =>
+{
+  if (!req.session.user)
+  {
+    return res.status(401).json({ error: "You must be logged in to save a report" });
   }
 
-  const {searchedIsbn, reportData } = req.body;
+  const { searchedIsbn, reportData } = req.body;
 
-  if(typeof searchedIsbn !== "string" || searchedIsbn.trim() === "") {
-    return res.status(400).json({error: "A valid searchedIsbm is required"});
+  if (typeof searchedIsbn !== "string" || searchedIsbn.trim() === "")
+  {
+    return res.status(400).json({ error: "A valid searchedIsbm is required" });
   }
 
-  if(reportData === undefined || reportData === null) {
-     return res.status(400).json({ error: "reportData is required"});
+  if (reportData === undefined || reportData === null)
+  {
+    return res.status(400).json({ error: "reportData is required" });
   }
 
-  try{
+  try
+  {
     const reportId = saveReport(
       req.session.user.id,
-      searchedIsbn.trim(), 
+      searchedIsbn.trim(),
       reportData
     );
 
-    return res.status(201).json({ message: "report saved successfully", reportId});
+    return res.status(201).json({ message: "report saved successfully", reportId });
 
-  }catch(error){
+  } catch (error)
+  {
     console.error("Error saving report: ", error);
     return res.status(500).json({
       error: "unable to save report"
@@ -151,15 +168,19 @@ app.post("/api/reports", (req,res) => {
 
  returns the signed-in user's saved reports, newest first
 */
-app.get("/api/reports", (req, res) => {
-  if (!req.session.user) {
+app.get("/api/reports", (req, res) =>
+{
+  if (!req.session.user)
+  {
     return res.status(401).json({ error: "You must be logged in to view saved reports" });
   }
 
-  try {
+  try
+  {
     const reports = getReportsForUser(req.session.user.id);
     return res.status(200).json({ reports });
-  } catch (error) {
+  } catch (error)
+  {
     console.error("Error loading reports: ", error);
     return res.status(500).json({ error: "unable to load saved reports" });
   }
@@ -169,23 +190,29 @@ app.get("/api/reports", (req, res) => {
 
  only deletes the report if it belongs to the signed-in user
 */
-app.delete("/api/reports/:id", (req, res) => {
-  if (!req.session.user) {
+app.delete("/api/reports/:id", (req, res) =>
+{
+  if (!req.session.user)
+  {
     return res.status(401).json({ error: "You must be logged in to delete a report" });
   }
 
   const reportId = Number(req.params.id);
-  if (!Number.isInteger(reportId) || reportId <= 0) {
+  if (!Number.isInteger(reportId) || reportId <= 0)
+  {
     return res.status(400).json({ error: "Invalid report id" });
   }
 
-  try {
+  try
+  {
     const deleted = deleteReport(req.session.user.id, reportId);
-    if (!deleted) {
+    if (!deleted)
+    {
       return res.status(404).json({ error: "Report not found" });
     }
     return res.status(200).json({ message: "report deleted" });
-  } catch (error) {
+  } catch (error)
+  {
     console.error("Error deleting report: ", error);
     return res.status(500).json({ error: "unable to delete report" });
   }
@@ -313,7 +340,8 @@ app.get('/api/alma/info/:mmsid', async (req, res) =>
   const searchMMSID = req.params.mmsid;
   const url = new URL(`https://api-na.hosted.exlibrisgroup.com/almaws/v1/bibs/${encodeURIComponent(searchMMSID)}`);
   url.searchParams.set("format", "json");
-  try{
+  try
+  {
     const response = await fetch(url, {
       method: "GET",
       headers: {
@@ -334,7 +362,8 @@ app.get('/api/alma/info/:mmsid', async (req, res) =>
 
     return res.json(data);
 
-  }catch(error){
+  } catch (error)
+  {
     console.error("error getting item", error);
   }
 
@@ -517,14 +546,16 @@ app.get('/api/openlibrary/:isbn', async (req, res) =>
   const isbn = cleanIsbn(req.params.isbn);
   const response = await fetch(url);
 
-  if(response.status === 404){
+  if (response.status === 404)
+  {
     return res.json("does not exist");
-  } 
-  if(response.status === 200){
+  }
+  if (response.status === 200)
+  {
     return res.json("exists");
   }
-  else{return res.json("server error");}
-  
+  else { return res.json("server error"); }
+
 });
 
 app.listen(port, () =>
