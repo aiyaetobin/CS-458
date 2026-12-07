@@ -21,13 +21,13 @@
   },
   "homepage": "https://github.com/aiyaetobin/CS-458#readme",
   "dependencies": {
+    "better-sqlite3": "^13.2.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "fast-xml-parser": "^5.11.2",
-    "google-auth-library": "^11.2.0",
-    "pg": "^8.23.0"
+    "google-auth-library": "^11.2.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

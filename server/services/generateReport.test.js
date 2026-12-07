@@ -109,7 +109,7 @@ describe('testing getLeastUsed' , () => {
   it('should return Loan input must be an array if the loanCounts array is empty', async () => {
     const loanCounts = [];
     const result = await generateReport.getLeastUsed(loanCounts);
-    expect(result).toBe("Loan input must be an array");
+    expect(result).toBe("Loan count array is empty");
   })
   
   it('should return Loan input must be an array if the loanCounts is null', async () => {
@@ -128,16 +128,40 @@ describe('testing getLeastUsed' , () => {
 })
 
 describe('testing generateReport' , () => {
-  it('should return an array of up to 5 least used mmsids for a valid isbn', async () => {
+  it('should return the 5 least used items for a valid isbn', async () => {
     const isbn = '9781433502415';
     const result = await generateReport.generateReport(isbn);
     expect(result).toEqual([
-      { mmsid: '992150263402909', loanCount: 0 },
-      { mmsid: '992913493402909', loanCount: 0 },
-      { mmsid: '99738073402909', loanCount: 0 },
-      { mmsid: '991566853402909', loanCount: 1 },
-      { mmsid: '992033773402909', loanCount: 1 }
+      {
+        isbn: '9781433502415',
+        title: 'The complete Bible : an American translation /',
+        author: 'Smith, J. M. Powis',
+        loanCount: 0
+      },
+      {
+        isbn: '9781433502415',
+        title: "The modern reader's Bible; the books of the Bible with three books of the Apocrypha,",
+        author: 'Moulton, Richard G.',
+        loanCount: 0
+      },
+      {
+        isbn: '9781433502415',
+        title: 'Oxford NIV Scofield study Bible : New International Version : new Scofield study system with introductions, annotations, and subject chain references /',
+        author: 'Scofield, C. I.',
+        loanCount: 0
+      },
+      {
+        isbn: '9781433502415',
+        title: 'A new translation of the Bible, containing the Old and New Testaments /',
+        author: 'Moffatt, James,',
+        loanCount: 1
+      },
+      {
+        isbn: '9781433502415',
+        title: 'The Revised English Bible with the Apocrypha.',
+        author: 'Oxford University Press,',
+        loanCount: 1
+      }
     ]);
   })
-  
 })

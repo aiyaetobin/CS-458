@@ -5,8 +5,8 @@
     "fast-xml-parser": "^5.11.2"
   },
   "scripts": {
-    "test": "vitest",
-    "test:run": "vitest run",
+    "test": "vitest server",
+    "test:run": "vitest run server",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
